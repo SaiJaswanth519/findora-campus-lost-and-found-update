@@ -10,7 +10,10 @@ type SiteHeaderProps = {
 
 const PRIMARY_NAV = [
   { href: '/', label: 'Home' },
-  { href: '/#feed', label: 'Explore' },
+  { href: '/explore', label: 'Explore' },
+  { href: '/my-posts', label: 'My Posts' },
+  { href: '/community', label: 'Community' },
+  { href: '/profile', label: 'Profile' },
 ]
 
 export function SiteHeader({ communityName, signedIn }: SiteHeaderProps) {

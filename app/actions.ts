@@ -10,6 +10,7 @@ import {
   UUID_PATTERN,
   type ItemKind,
 } from '@/lib/items'
+import { isValidPhone } from '@/lib/profile'
 import { createClient } from '@/lib/supabase/server'
 
 export type FormState = { error: string | null }
@@ -261,4 +262,27 @@ export async function deleteItemAction(formData: FormData): Promise<void> {
 
   revalidatePath('/')
   redirect('/')
+}
+
+export async function updateProfileAction(formData: FormData): Promise<void> {
+  const phone = readText(formData, 'phone')
+  if (phone && !isValidPhone(phone)) redirect('/profile?status=invalid-phone')
+
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) redirect('/auth/login?next=/profile')
+
+  const { error } = await supabase
+    .from('profiles')
+    .update({
+      phone: phone || null,
+      share_phone: phone !== '' && formData.get('share_phone') === 'on',
+    })
+    .eq('id', user.id)
+  if (error) redirect('/profile?status=error')
+
+  revalidatePath('/profile')
+  redirect('/profile?status=saved')
 }

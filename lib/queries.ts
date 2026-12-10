@@ -106,3 +106,50 @@ export async function getItem(
   const [item] = await attachImageUrls(supabase, [data as unknown as Item])
   return item
 }
+
+export async function getUserItems(
+  supabase: ServerSupabase,
+  userId: string,
+): Promise<ItemWithImage[]> {
+  const { data, error } = await supabase
+    .from('items')
+    .select(ITEM_COLUMNS)
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(200)
+
+  if (error) throw new Error('Could not load your posts.')
+  return attachImageUrls(supabase, (data ?? []) as unknown as Item[])
+}
+
+export type OwnProfile = {
+  community_id: string | null
+  phone: string | null
+  share_phone: boolean
+}
+
+export async function getProfile(
+  supabase: ServerSupabase,
+  userId: string,
+): Promise<OwnProfile | null> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('community_id, phone, share_phone')
+    .eq('id', userId)
+    .maybeSingle()
+
+  if (error) throw new Error('Could not load your profile.')
+  return data as OwnProfile | null
+}
+
+export async function getItemContact(
+  supabase: ServerSupabase,
+  itemId: string,
+): Promise<string | null> {
+  const { data, error } = await supabase.rpc('get_item_contact', {
+    p_item_id: itemId,
+  })
+
+  if (error) throw new Error('Could not load contact details.')
+  return typeof data === 'string' && data.trim() !== '' ? data : null
+}

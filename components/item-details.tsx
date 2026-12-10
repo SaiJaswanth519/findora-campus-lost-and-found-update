@@ -1,5 +1,6 @@
 import { ArrowLeft, ImageOff } from 'lucide-react'
 import Link from 'next/link'
+import { ItemContact } from '@/components/item-contact'
 import { ItemLocation } from '@/components/item-location'
 import { OwnerControls } from '@/components/owner-controls'
 import { categoryLabel, formatItemDate, type ItemWithImage } from '@/lib/items'
@@ -7,9 +8,10 @@ import { categoryLabel, formatItemDate, type ItemWithImage } from '@/lib/items'
 type ItemDetailsProps = {
   item: ItemWithImage
   isOwner: boolean
+  contactPhone: string | null
 }
 
-export function ItemDetails({ item, isOwner }: ItemDetailsProps) {
+export function ItemDetails({ item, isOwner, contactPhone }: ItemDetailsProps) {
   const isLost = item.kind === 'lost'
   const isResolved = item.status === 'resolved'
 
@@ -88,7 +90,13 @@ export function ItemDetails({ item, isOwner }: ItemDetailsProps) {
               longitude={item.longitude}
               locationName={item.location_name}
             />
-          ) : null}
+          ) : (
+            <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+              Location unavailable. No map location was saved for this post.
+            </p>
+          )}
+
+          {!isOwner ? <ItemContact phone={contactPhone} /> : null}
 
           {isOwner ? <OwnerControls itemId={item.id} status={item.status} /> : null}
         </section>
