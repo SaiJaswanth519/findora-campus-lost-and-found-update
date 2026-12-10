@@ -1,6 +1,8 @@
 export const ITEM_KINDS = ['lost', 'found'] as const
 export type ItemKind = (typeof ITEM_KINDS)[number]
 
+export const ITEM_IMAGE_BUCKET = 'item-images'
+
 export const CATEGORIES = [
   { value: 'wallet', label: 'Wallet' },
   { value: 'phone', label: 'Phone' },
@@ -49,6 +51,10 @@ export type Item = {
   created_at: string
 }
 
+export type ItemWithImage = Item & {
+  image_url: string | null
+}
+
 export function isItemKind(value: string): value is ItemKind {
   return (ITEM_KINDS as readonly string[]).includes(value)
 }
@@ -63,9 +69,4 @@ export function formatItemDate(isoDate: string): string {
     day: 'numeric',
     year: 'numeric',
   })
-}
-
-export function itemImageUrl(imagePath: string): string {
-  const encodedPath = imagePath.split('/').map(encodeURIComponent).join('/')
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/item-images/${encodedPath}`
 }

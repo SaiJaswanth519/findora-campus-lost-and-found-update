@@ -3,7 +3,7 @@
 import { Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ItemCard } from '@/components/item-card'
-import { CATEGORIES, type Item } from '@/lib/items'
+import { CATEGORIES, type ItemWithImage } from '@/lib/items'
 
 type KindFilter = 'all' | 'lost' | 'found'
 
@@ -17,7 +17,7 @@ const fieldClassName =
   'h-11 w-full rounded-xl border border-input bg-card text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
 
 type ItemFeedProps = {
-  items: Item[]
+  items: ItemWithImage[]
   communityName: string
 }
 

@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import {
   CATEGORY_VALUES,
+  ITEM_IMAGE_BUCKET,
   ITEM_KINDS,
   UUID_PATTERN,
   type ItemKind,
@@ -13,7 +14,6 @@ import { createClient } from '@/lib/supabase/server'
 
 export type FormState = { error: string | null }
 
-const ITEM_IMAGE_BUCKET = 'item-images'
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const IMAGE_EXTENSIONS: Record<string, string> = {
   'image/jpeg': 'jpg',

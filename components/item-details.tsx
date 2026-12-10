@@ -2,10 +2,10 @@ import { ArrowLeft, ImageOff } from 'lucide-react'
 import Link from 'next/link'
 import { ItemLocation } from '@/components/item-location'
 import { OwnerControls } from '@/components/owner-controls'
-import { categoryLabel, formatItemDate, itemImageUrl, type Item } from '@/lib/items'
+import { categoryLabel, formatItemDate, type ItemWithImage } from '@/lib/items'
 
 type ItemDetailsProps = {
-  item: Item
+  item: ItemWithImage
   isOwner: boolean
 }
 
@@ -25,9 +25,9 @@ export function ItemDetails({ item, isOwner }: ItemDetailsProps) {
 
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-start">
         <div className="overflow-hidden rounded-2xl border border-border bg-card">
-          {item.image_path ? (
+          {item.image_url ? (
             <img
-              src={itemImageUrl(item.image_path)}
+              src={item.image_url}
               alt={item.title}
               className="aspect-4/3 size-full object-cover"
             />

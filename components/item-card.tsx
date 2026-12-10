@@ -1,9 +1,9 @@
 import { ImageOff, MapPin } from 'lucide-react'
 import Link from 'next/link'
-import { categoryLabel, formatItemDate, itemImageUrl, type Item } from '@/lib/items'
+import { categoryLabel, formatItemDate, type ItemWithImage } from '@/lib/items'
 
 type ItemCardProps = {
-  item: Item
+  item: ItemWithImage
 }
 
 export function ItemCard({ item }: ItemCardProps) {
@@ -15,9 +15,9 @@ export function ItemCard({ item }: ItemCardProps) {
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <div className="relative aspect-4/3 bg-muted">
-        {item.image_path ? (
+        {item.image_url ? (
           <img
-            src={itemImageUrl(item.image_path)}
+            src={item.image_url}
             alt={item.title}
             loading="lazy"
             className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"

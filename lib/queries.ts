@@ -1,7 +1,15 @@
-import { ITEM_COLUMNS, type Community, type Item } from '@/lib/items'
+import {
+  ITEM_COLUMNS,
+  ITEM_IMAGE_BUCKET,
+  type Community,
+  type Item,
+  type ItemWithImage,
+} from '@/lib/items'
 import { createClient } from '@/lib/supabase/server'
 
 export type ServerSupabase = Awaited<ReturnType<typeof createClient>>
+
+const SIGNED_IMAGE_URL_TTL_SECONDS = 60 * 60
 
 export async function getCurrentUser(supabase: ServerSupabase) {
   const {
@@ -37,10 +45,40 @@ export async function getProfileCommunityId(
   return data?.community_id ?? null
 }
 
+async function attachImageUrls(
+  supabase: ServerSupabase,
+  items: Item[],
+): Promise<ItemWithImage[]> {
+  const imagePaths = items.flatMap((item) =>
+    item.image_path ? [item.image_path] : [],
+  )
+  const imageUrlByPath = new Map<string, string>()
+
+  if (imagePaths.length > 0) {
+    const { data, error } = await supabase.storage
+      .from(ITEM_IMAGE_BUCKET)
+      .createSignedUrls(imagePaths, SIGNED_IMAGE_URL_TTL_SECONDS)
+    if (error) throw new Error('Could not load item photos.')
+
+    for (const entry of data ?? []) {
+      if (entry.path && entry.signedUrl) {
+        imageUrlByPath.set(entry.path, entry.signedUrl)
+      }
+    }
+  }
+
+  return items.map((item) => ({
+    ...item,
+    image_url: item.image_path
+      ? (imageUrlByPath.get(item.image_path) ?? null)
+      : null,
+  }))
+}
+
 export async function getCommunityItems(
   supabase: ServerSupabase,
   communityId: string,
-): Promise<Item[]> {
+): Promise<ItemWithImage[]> {
   const { data, error } = await supabase
     .from('items')
     .select(ITEM_COLUMNS)
@@ -49,13 +87,13 @@ export async function getCommunityItems(
     .limit(200)
 
   if (error) throw new Error('Could not load items.')
-  return (data ?? []) as unknown as Item[]
+  return attachImageUrls(supabase, (data ?? []) as unknown as Item[])
 }
 
 export async function getItem(
   supabase: ServerSupabase,
   itemId: string,
-): Promise<Item | null> {
+): Promise<ItemWithImage | null> {
   const { data, error } = await supabase
     .from('items')
     .select(ITEM_COLUMNS)
@@ -63,5 +101,8 @@ export async function getItem(
     .maybeSingle()
 
   if (error) throw new Error('Could not load this item.')
-  return (data as unknown as Item | null) ?? null
+  if (!data) return null
+
+  const [item] = await attachImageUrls(supabase, [data as unknown as Item])
+  return item
 }
