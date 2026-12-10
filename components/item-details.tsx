@@ -17,14 +17,14 @@ export function ItemDetails({ item, isOwner }: ItemDetailsProps) {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-10">
       <Link
         href="/"
-        className="inline-flex w-fit items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className="inline-flex w-fit items-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
         Back to feed
       </Link>
 
-      <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-start">
-        <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-start">
+        <div className="overflow-hidden rounded-3xl border border-border bg-card">
           {item.image_url ? (
             <img
               src={item.image_url}
@@ -32,29 +32,34 @@ export function ItemDetails({ item, isOwner }: ItemDetailsProps) {
               className="aspect-4/3 size-full object-cover"
             />
           ) : (
-            <div className="flex aspect-4/3 flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
-              <ImageOff aria-hidden="true" className="size-8" />
-              <p className="text-sm">No photo was added</p>
+            <div className="findora-grid flex aspect-4/3 flex-col items-center justify-center gap-3 bg-muted text-muted-foreground">
+              <span className="flex size-16 items-center justify-center rounded-2xl border border-border bg-card">
+                <ImageOff aria-hidden="true" className="size-7" />
+              </span>
+              <p className="font-mono text-xs tracking-[0.2em] uppercase">No photo was added</p>
             </div>
           )}
         </div>
 
-        <div className="flex flex-col gap-6">
+        <section
+          aria-label="Item details"
+          className="flex flex-col gap-6 rounded-3xl border border-border bg-card p-6 sm:p-8"
+        >
           <div className="flex flex-wrap gap-2">
             <span
               className={
                 isLost
-                  ? 'rounded-md bg-primary px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary-foreground'
-                  : 'rounded-md border border-border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-foreground'
+                  ? 'rounded-md bg-primary px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-primary-foreground uppercase'
+                  : 'rounded-md border border-border px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-foreground uppercase'
               }
             >
               {isLost ? 'Lost' : 'Found'}
             </span>
-            <span className="rounded-md border border-border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            <span className="rounded-md border border-border px-2.5 py-1 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
               {categoryLabel(item.category)}
             </span>
             {isResolved ? (
-              <span className="rounded-md bg-secondary px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              <span className="rounded-md bg-secondary px-2.5 py-1 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
                 Resolved
               </span>
             ) : null}
@@ -86,7 +91,7 @@ export function ItemDetails({ item, isOwner }: ItemDetailsProps) {
           ) : null}
 
           {isOwner ? <OwnerControls itemId={item.id} status={item.status} /> : null}
-        </div>
+        </section>
       </div>
     </main>
   )

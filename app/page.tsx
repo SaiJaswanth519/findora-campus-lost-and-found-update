@@ -1,5 +1,5 @@
 import { CampusOnboarding } from '@/components/campus-onboarding'
-import { CommunitySwitcher } from '@/components/community-switcher'
+import { CommunityOverview } from '@/components/community-overview'
 import { HomeActions } from '@/components/home-actions'
 import { ItemFeed } from '@/components/item-feed'
 import { LandingHero } from '@/components/landing-hero'
@@ -45,9 +45,14 @@ export default async function HomePage() {
   return (
     <>
       <SiteHeader communityName={community.name} signedIn />
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-8 sm:px-6 sm:py-12">
-        <HomeActions />
-        <CommunitySwitcher communities={communities} currentId={community.id} />
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-8 sm:px-6 sm:py-12">
+        <HomeActions communityName={community.name} />
+        <CommunityOverview
+          communities={communities}
+          currentId={community.id}
+          communityName={community.name}
+          items={items}
+        />
         <ItemFeed items={items} communityName={community.name} />
       </main>
     </>
