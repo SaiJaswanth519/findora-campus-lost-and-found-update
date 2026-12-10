@@ -11,7 +11,7 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
 
   return (
     <>
-      <SiteHeader communityName={null} signedIn={false} />
+      <SiteHeader communityName={null} accountEmail={null} unreadCount={0} />
       <AuthForm mode="sign-up" destination={getSafeRedirectPath(next)} />
     </>
   )

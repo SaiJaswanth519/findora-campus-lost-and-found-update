@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { AppFrame } from '@/components/app-frame'
 import { PostSection } from '@/components/post-section'
-import { SiteHeader } from '@/components/site-header'
 import { buttonVariants } from '@/components/ui/button'
 import {
   getActiveCommunities,
@@ -26,8 +26,7 @@ export default async function MyPostsPage() {
   const foundItems = items.filter((item) => item.kind === 'found')
 
   return (
-    <>
-      <SiteHeader communityName={community?.name ?? null} signedIn />
+    <AppFrame communityName={community?.name ?? null}>
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-8 sm:px-6 sm:py-12">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-2">
@@ -55,6 +54,6 @@ export default async function MyPostsPage() {
           emptyMessage="You have not reported a found item."
         />
       </main>
-    </>
+    </AppFrame>
   )
 }

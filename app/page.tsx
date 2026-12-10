@@ -1,9 +1,9 @@
+import { AppFrame } from '@/components/app-frame'
 import { CampusOnboarding } from '@/components/campus-onboarding'
 import { CommunityOverview } from '@/components/community-overview'
 import { HomeActions } from '@/components/home-actions'
 import { ItemFeed } from '@/components/item-feed'
 import { LandingHero } from '@/components/landing-hero'
-import { SiteHeader } from '@/components/site-header'
 import {
   getActiveCommunities,
   getCommunityItems,
@@ -18,10 +18,9 @@ export default async function HomePage() {
 
   if (!user) {
     return (
-      <>
-        <SiteHeader communityName={null} signedIn={false} />
+      <AppFrame communityName={null}>
         <LandingHero />
-      </>
+      </AppFrame>
     )
   }
 
@@ -33,18 +32,16 @@ export default async function HomePage() {
 
   if (!community) {
     return (
-      <>
-        <SiteHeader communityName={null} signedIn />
+      <AppFrame communityName={null}>
         <CampusOnboarding communities={communities} />
-      </>
+      </AppFrame>
     )
   }
 
   const items = await getCommunityItems(supabase, community.id)
 
   return (
-    <>
-      <SiteHeader communityName={community.name} signedIn />
+    <AppFrame communityName={community.name}>
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-8 sm:px-6 sm:py-12">
         <HomeActions communityName={community.name} />
         <CommunityOverview
@@ -55,6 +52,6 @@ export default async function HomePage() {
         />
         <ItemFeed items={items} communityName={community.name} />
       </main>
-    </>
+    </AppFrame>
   )
 }

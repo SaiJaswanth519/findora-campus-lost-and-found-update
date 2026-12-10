@@ -264,7 +264,99 @@ export async function deleteItemAction(formData: FormData): Promise<void> {
   redirect('/')
 }
 
+const REPORT_REASONS: readonly string[] = ['spam', 'scam', 'inappropriate', 'other']
+const REPORT_DETAILS_LIMIT = 500
+const UNIQUE_VIOLATION_CODE = '23505'
+const FULL_NAME_LIMIT = 80
+
+export async function toggleSaveItemAction(formData: FormData): Promise<void> {
+  const itemId = readText(formData, 'id')
+  const intent = readText(formData, 'intent')
+  if (!UUID_PATTERN.test(itemId)) return
+  if (intent !== 'save' && intent !== 'unsave') return
+
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) redirect(`/auth/login?next=${encodeURIComponent(`/items/${itemId}`)}`)
+
+  const { error } =
+    intent === 'save'
+      ? await supabase.from('saved_items').insert({ user_id: user.id, item_id: itemId })
+      : await supabase
+          .from('saved_items')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('item_id', itemId)
+  if (error && error.code !== UNIQUE_VIOLATION_CODE) return
+
+  revalidatePath('/saved')
+  revalidatePath(`/items/${itemId}`)
+}
+
+export async function reportItemAction(formData: FormData): Promise<void> {
+  const itemId = readText(formData, 'id')
+  const reason = readText(formData, 'reason')
+  const details = readText(formData, 'details')
+  if (!UUID_PATTERN.test(itemId)) redirect('/')
+  if (!REPORT_REASONS.includes(reason) || details.length > REPORT_DETAILS_LIMIT) {
+    redirect(`/items/${itemId}?report=invalid`)
+  }
+
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) redirect(`/auth/login?next=${encodeURIComponent(`/items/${itemId}`)}`)
+
+  const { data: visibleItem } = await supabase
+    .from('items')
+    .select('user_id')
+    .eq('id', itemId)
+    .maybeSingle()
+  if (!visibleItem) redirect('/')
+  if (visibleItem.user_id === user.id) redirect(`/items/${itemId}?report=invalid`)
+
+  const { error } = await supabase.from('item_reports').insert({
+    item_id: itemId,
+    reporter_id: user.id,
+    reason,
+    details: details || null,
+  })
+  if (error && error.code !== UNIQUE_VIOLATION_CODE) {
+    redirect(`/items/${itemId}?report=error`)
+  }
+  redirect(`/items/${itemId}?report=${error ? 'duplicate' : 'received'}`)
+}
+
+export async function markNotificationsReadAction(formData: FormData): Promise<void> {
+  const notificationId = readText(formData, 'id')
+  if (notificationId && !UUID_PATTERN.test(notificationId)) return
+
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) redirect('/auth/login?next=/notifications')
+
+  let query = supabase
+    .from('notifications')
+    .update({ read_at: new Date().toISOString() })
+    .eq('user_id', user.id)
+    .is('read_at', null)
+  if (notificationId) query = query.eq('id', notificationId)
+
+  const { error } = await query
+  if (error) return
+
+  revalidatePath('/notifications')
+}
+
 export async function updateProfileAction(formData: FormData): Promise<void> {
+  const fullName = readText(formData, 'full_name')
+  if (fullName.length > FULL_NAME_LIMIT) redirect('/profile?status=invalid-name')
+
   const phone = readText(formData, 'phone')
   if (phone && !isValidPhone(phone)) redirect('/profile?status=invalid-phone')
 

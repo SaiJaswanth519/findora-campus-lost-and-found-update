@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 
 const STATUS_MESSAGES: Record<string, string | undefined> = {
   saved: 'Profile saved.',
+  'invalid-name': 'Full name must be 80 characters or fewer.',
   'invalid-phone': 'Enter a phone number with 7 to 15 digits.',
   error: 'Your profile could not be saved. Please try again.',
 }
@@ -13,6 +14,7 @@ const fieldClassName =
 
 type ProfileFormProps = {
   email: string
+  fullName: string
   phone: string
   sharePhone: boolean
   campusName: string | null
@@ -21,6 +23,7 @@ type ProfileFormProps = {
 
 export function ProfileForm({
   email,
+  fullName,
   phone,
   sharePhone,
   campusName,
@@ -57,6 +60,20 @@ export function ProfileForm({
       </div>
 
       <form action={updateProfileAction} className="flex flex-col gap-6">
+        <label className="flex flex-col gap-2">
+          <span className="text-sm font-medium">Full name</span>
+          <input
+            type="text"
+            name="full_name"
+            autoComplete="name"
+            maxLength={80}
+            defaultValue={fullName}
+            placeholder="Alex Johnson"
+            className={fieldClassName}
+          />
+          <span className="text-xs text-muted-foreground">Shown on your profile dashboard.</span>
+        </label>
+
         <label className="flex flex-col gap-2">
           <span className="text-sm font-medium">Phone number</span>
           <input

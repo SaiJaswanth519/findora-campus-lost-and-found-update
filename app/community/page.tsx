@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { AppFrame } from '@/components/app-frame'
 import { CampusOnboarding } from '@/components/campus-onboarding'
 import { CommunitySwitcher } from '@/components/community-switcher'
 import { ItemCard } from '@/components/item-card'
-import { SiteHeader } from '@/components/site-header'
 import { buttonVariants } from '@/components/ui/button'
 import {
   getActiveCommunities,
@@ -28,10 +28,9 @@ export default async function CommunityPage() {
 
   if (!community) {
     return (
-      <>
-        <SiteHeader communityName={null} signedIn />
+      <AppFrame communityName={null}>
         <CampusOnboarding communities={communities} />
-      </>
+      </AppFrame>
     )
   }
 
@@ -40,8 +39,7 @@ export default async function CommunityPage() {
   const recentItems = items.slice(0, RECENT_POST_LIMIT)
 
   return (
-    <>
-      <SiteHeader communityName={community.name} signedIn />
+    <AppFrame communityName={community.name}>
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-8 sm:px-6 sm:py-12">
         <section
           aria-labelledby="community-title"
@@ -96,6 +94,6 @@ export default async function CommunityPage() {
           )}
         </section>
       </main>
-    </>
+    </AppFrame>
   )
 }

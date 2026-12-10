@@ -3,17 +3,36 @@ import Link from 'next/link'
 import { ItemContact } from '@/components/item-contact'
 import { ItemLocation } from '@/components/item-location'
 import { OwnerControls } from '@/components/owner-controls'
+import { ReportItemForm } from '@/components/report-item-form'
+import { SaveItemButton } from '@/components/save-item-button'
+import { ShareItemButton } from '@/components/share-item-button'
 import { categoryLabel, formatItemDate, type ItemWithImage } from '@/lib/items'
+
+const REPORT_STATUS_MESSAGES: Record<string, string> = {
+  received: 'Thanks. Your report was received.',
+  duplicate: 'You have already reported this post.',
+  invalid: 'Choose a reason and keep details under 500 characters. You cannot report your own post.',
+  error: 'Your report could not be sent. Please try again.',
+}
 
 type ItemDetailsProps = {
   item: ItemWithImage
   isOwner: boolean
   contactPhone: string | null
+  isSaved: boolean
+  reportStatus: string | null
 }
 
-export function ItemDetails({ item, isOwner, contactPhone }: ItemDetailsProps) {
+export function ItemDetails({
+  item,
+  isOwner,
+  contactPhone,
+  isSaved,
+  reportStatus,
+}: ItemDetailsProps) {
   const isLost = item.kind === 'lost'
   const isResolved = item.status === 'resolved'
+  const reportMessage = reportStatus ? REPORT_STATUS_MESSAGES[reportStatus] : undefined
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-10">
@@ -24,6 +43,12 @@ export function ItemDetails({ item, isOwner, contactPhone }: ItemDetailsProps) {
         <ArrowLeft aria-hidden="true" className="size-4" />
         Back to feed
       </Link>
+
+      {reportMessage ? (
+        <p role="status" className="rounded-xl border border-border bg-muted px-4 py-3 text-sm text-foreground">
+          {reportMessage}
+        </p>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-start">
         <div className="overflow-hidden rounded-3xl border border-border bg-card">
@@ -96,9 +121,16 @@ export function ItemDetails({ item, isOwner, contactPhone }: ItemDetailsProps) {
             </p>
           )}
 
+          <div className="flex flex-wrap gap-2">
+            {isOwner ? null : <SaveItemButton itemId={item.id} isSaved={isSaved} />}
+            <ShareItemButton path={`/items/${item.id}`} />
+          </div>
+
           {!isOwner ? <ItemContact phone={contactPhone} /> : null}
 
           {isOwner ? <OwnerControls itemId={item.id} status={item.status} /> : null}
+
+          {isOwner ? null : <ReportItemForm itemId={item.id} />}
         </section>
       </div>
     </main>

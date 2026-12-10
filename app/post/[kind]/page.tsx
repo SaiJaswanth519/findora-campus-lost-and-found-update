@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
+import { AppFrame } from '@/components/app-frame'
 import { PostItemForm } from '@/components/post-item-form'
-import { SiteHeader } from '@/components/site-header'
 import { isItemKind } from '@/lib/items'
 import {
   getActiveCommunities,
@@ -31,9 +31,8 @@ export default async function PostItemPage({ params }: PostItemPageProps) {
   if (!community) redirect('/')
 
   return (
-    <>
-      <SiteHeader communityName={community.name} signedIn />
+    <AppFrame communityName={community.name}>
       <PostItemForm kind={kind} communityName={community.name} />
-    </>
+    </AppFrame>
   )
 }

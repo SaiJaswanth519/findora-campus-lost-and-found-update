@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <>
-      <SiteHeader communityName={null} signedIn={false} />
+      <SiteHeader communityName={null} accountEmail={null} unreadCount={0} />
       <AuthForm mode="login" destination={getSafeRedirectPath(next)} />
     </>
   )
